@@ -1,0 +1,22 @@
+# Deploy de um clique no Render (render.com): New > Blueprint > escolha este repositório
+databases:
+  - name: smilefood-db
+    plan: free
+    databaseName: smilefood
+
+services:
+  - type: web
+    name: smilefood
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: node server/scripts/setup-db.js --se-vazio && npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smilefood-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
