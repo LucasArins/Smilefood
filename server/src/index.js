@@ -59,3 +59,13 @@ const PORTA = process.env.PORT || 3000;
 servidor.listen(PORTA, () => {
   console.log(`🍱 SmileFood rodando em http://localhost:${PORTA}`);
 });
+
+// No plano grátis do Render o site "dorme" após 15 min sem acessos e demora
+// para religar. O próprio site acessa o endereço público a cada 10 min para
+// continuar acordado. (O Render define RENDER_EXTERNAL_URL automaticamente.)
+const enderecoPublico = process.env.RENDER_EXTERNAL_URL;
+if (enderecoPublico) {
+  setInterval(() => {
+    fetch(`${enderecoPublico}/api/saude`).catch(() => {});
+  }, 10 * 60 * 1000);
+}
