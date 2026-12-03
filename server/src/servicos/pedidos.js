@@ -217,3 +217,33 @@ export async function buscarPedido(idPedido, executor) {
   const lista = await buscarPedidos('p.id_pedido = $1', [idPedido], executor);
   return lista[0] || null;
 }
+
+/**
+ * Muda o status de um pedido. Só avança para o próximo da sequência
+ * Recebido → Em preparo → Saiu para entrega/Pronto → Entregue.
+ * Cancelar só a partir de "Recebido" (RN05, trigger trg_pedido_validar_status).
+ */
+export async function mudarStatus(p, { acao, motivo }) {
+  if (acao === 'cancelar') {
+    const m = String(motivo || '').trim();
+    if (!m) throw new ErroValidacao('Informe o motivo do cancelamento.');
+    await query(
+      `UPDATE pedido SET id_status = (SELECT id_status FROM status_pedido WHERE nome = 'Cancelado'),
+              motivo_cancelamento = $2
+        WHERE id_pedido = $1`,
+      [p.id_pedido, m.slice(0, 200)]
+    );
+  } else if (acao === 'avancar') {
+    if (p.status === 'Cancelado' || p.status === 'Entregue')
+      throw new ErroValidacao(`Pedido já está como "${p.status}".`);
+    const { rows } = await query(
+      `SELECT id_status FROM status_pedido WHERE ordem = $1 + 1 AND nome <> 'Cancelado'`,
+      [p.ordem_status]
+    );
+    if (!rows[0]) throw new ErroValidacao('Não há próximo status.');
+    await query('UPDATE pedido SET id_status = $2 WHERE id_pedido = $1', [p.id_pedido, rows[0].id_status]);
+  } else {
+    throw new ErroValidacao('Ação inválida.');
+  }
+  return buscarPedido(p.id_pedido);
+}

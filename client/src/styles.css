@@ -1613,3 +1613,218 @@ code {
     break-inside: avoid;
   }
 }
+
+/* =========================================================
+   Administração da plataforma
+   ========================================================= */
+.plataforma .admin-lateral {
+  background: var(--feijao);
+  color: #f2ece4;
+}
+.plataforma .admin-link {
+  color: #e6ded3;
+}
+.plataforma .admin-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.plataforma .admin-link.active {
+  background: var(--gema);
+  color: var(--feijao);
+}
+.plataforma .admin-rodape {
+  border-top-color: rgba(255, 255, 255, 0.15);
+}
+.plataforma .admin-rodape .btn-link {
+  color: var(--gema);
+}
+.plataforma .admin-loja {
+  color: var(--gema);
+}
+
+/* Faixa quando o admin está dentro do painel de uma marmitaria */
+.admin.com-faixa {
+  padding-top: 52px;
+}
+.faixa-admin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  min-height: 52px;
+  background: var(--feijao);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.95rem;
+  flex-wrap: wrap;
+}
+.com-faixa .admin-lateral {
+  top: 52px;
+  height: calc(100vh - 52px);
+}
+
+.busca {
+  min-width: 260px;
+}
+.selo-cinza {
+  background: var(--fundo);
+  color: var(--suave);
+}
+.sub {
+  margin: 1rem 0 0.25rem;
+  color: var(--suave);
+  font-size: 0.95rem;
+}
+.atalhos {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Cartões de marmitaria */
+.lista-cartoes {
+  display: grid;
+  gap: 1rem;
+}
+.cartao-marmitaria {
+  background: var(--arroz);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-bloco);
+  padding: 1.1rem 1.2rem;
+  display: grid;
+  gap: 0.9rem;
+}
+.cartao-marmitaria.bloqueada {
+  background: #f7f5f1;
+  border-style: dashed;
+}
+.cartao-marmitaria.bloqueada h2 {
+  color: var(--suave);
+}
+.cm-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.cm-selos .selo {
+  margin: 0 0 0 0.35rem;
+}
+.cm-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+.cm-numeros dt {
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+.cm-numeros dd {
+  margin: 0;
+  font-weight: 700;
+}
+.cm-acoes {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Tabelas */
+.filtros {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+.filtros .campo {
+  margin: 0;
+  min-width: 170px;
+}
+.tabela-rolagem {
+  background: var(--arroz);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-bloco);
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.tabela th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--suave);
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--linha);
+  white-space: nowrap;
+}
+.tabela td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--linha);
+  vertical-align: middle;
+}
+.tabela tr:last-child td {
+  border-bottom: 0;
+}
+.tabela .btn-link {
+  padding: 0;
+}
+.acoes-tabela {
+  white-space: nowrap;
+  text-align: right;
+}
+.linha-cancelada td {
+  color: var(--suave);
+}
+.selo-status {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--feijao);
+  white-space: nowrap;
+}
+.st-1 {
+  background: var(--gema-clara);
+}
+.st-2 {
+  background: #fde7c8;
+}
+.st-3 {
+  background: #dcebf7;
+}
+.st-4 {
+  background: var(--couve-clara);
+  color: var(--couve-escura);
+}
+.st-5 {
+  background: var(--tomate-clara);
+  color: var(--tomate);
+}
+.historico {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+.detalhe-pedido p {
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 860px) {
+  .cm-numeros {
+    grid-template-columns: 1fr 1fr;
+  }
+  .busca {
+    min-width: 0;
+    width: 100%;
+  }
+  .filtros .campo {
+    min-width: calc(50% - 0.4rem);
+  }
+}

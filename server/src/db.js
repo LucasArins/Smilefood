@@ -57,6 +57,8 @@ export function mensagemErroBanco(err) {
     ck_item_preco: 'O preço não pode ser negativo.',
     ck_bairro_taxa: 'A taxa de entrega não pode ser negativa.',
     uq_proprietario_email: 'Já existe uma conta com este e-mail.',
+    uq_administrador_email: 'Já existe um administrador com este e-mail.',
+    ck_estab_plano: 'Plano inválido.',
     uq_categoria_nome: 'Já existe uma categoria com esse nome.',
     uq_item_nome: 'Já existe um item com esse nome no cardápio.',
     uq_bairro_nome: 'Esse bairro já está cadastrado.',
@@ -74,6 +76,8 @@ function traduzRegra(msg) {
   if (m3) return `Para entrega, o pedido mínimo é de R$ ${Number(m3[1]).toFixed(2).replace('.', ',')}.`;
   if (msg.startsWith('RN02')) return 'O pedido precisa ter pelo menos um item.';
   if (msg.startsWith('RN04')) return msg.replace(/^RN04: /, '').replace(/^o item/, 'O item');
+  if (msg.startsWith('RN15'))
+    return 'Esta marmitaria chegou ao limite de 150 pedidos do plano gratuito neste mês. Chame no WhatsApp para pedir.';
   if (msg.startsWith('RN05')) return 'O pedido só pode ser cancelado enquanto estiver como "Recebido".';
   return msg;
 }

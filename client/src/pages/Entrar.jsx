@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
-import { api, salvarSessao } from '../api.js';
+import { api, salvarSessao, salvarSessaoAdmin } from '../api.js';
 
 // UC01 - Autenticar no sistema (Tela 4)
 export default function Entrar() {
@@ -17,8 +17,13 @@ export default function Entrar() {
     setEnviando(true);
     try {
       const r = await api('/auth/login', { metodo: 'POST', publico: true, corpo: { login, senha } });
-      salvarSessao(r);
-      navegar('/painel');
+      if (r.tipo === 'admin') {
+        salvarSessaoAdmin(r);
+        navegar('/admin');
+      } else {
+        salvarSessao(r);
+        navegar('/painel');
+      }
     } catch (err) {
       setErro(err.message);
       setEnviando(false);
@@ -51,7 +56,11 @@ export default function Entrar() {
         <p className="centro texto-suave">
           Ainda não usa? <Link to="/cadastro">Criar conta grátis</Link>
         </p>
-        <p className="dica">Demonstração: rosana@email.com, senha 123456</p>
+        <p className="dica">
+          Demonstração: marmitaria <b>rosana@email.com</b> / 123456
+          <br />
+          administrador <b>admin@smilefood.com</b> / admin123
+        </p>
       </form>
     </div>
   );

@@ -1,6 +1,6 @@
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import Logo from './Logo.jsx';
-import { lerSessao, salvarSessao } from '../api.js';
+import { lerSessao, salvarSessao, lerSessaoAdmin } from '../api.js';
 
 const MENU = [
   { para: '/painel', rotulo: 'Pedidos', icone: '🔔' },
@@ -15,13 +15,25 @@ export default function AdminLayout() {
   const navegar = useNavigate();
   if (!sessao?.token) return <Navigate to="/entrar" replace />;
 
+  const comoAdmin = !!sessao.usuario?.admin_nome && !!lerSessaoAdmin();
+
   const sair = () => {
     salvarSessao(null);
-    navegar('/entrar');
+    navegar(comoAdmin ? '/admin/marmitarias' : '/entrar');
   };
 
   return (
-    <div className="admin">
+    <div className={`admin ${comoAdmin ? 'com-faixa' : ''}`}>
+      {comoAdmin && (
+        <div className="faixa-admin" role="status">
+          <span>
+            Modo administrador: você está no painel da <b>{sessao.usuario.nome_estabelecimento}</b>
+          </span>
+          <button className="btn btn-mini btn-claro" onClick={sair}>
+            Voltar ao admin
+          </button>
+        </div>
+      )}
       <aside className="admin-lateral">
         <Logo />
         <p className="admin-loja">{sessao.usuario?.nome_estabelecimento}</p>
@@ -36,7 +48,7 @@ export default function AdminLayout() {
         <div className="admin-rodape">
           <span>{sessao.usuario?.nome}</span>
           <button className="btn-link" onClick={sair}>
-            Sair
+            {comoAdmin ? 'Voltar ao admin' : 'Sair'}
           </button>
         </div>
       </aside>

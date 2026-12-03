@@ -5,6 +5,9 @@
  *   npm run db:setup -- --puro  -> roda só o script do trabalho
  *   npm run db:setup -- --se-vazio -> só cria se o banco ainda não tiver as tabelas
  *
+ * Sempre aplica database/admin.sql (sem apagar dados) e cria o primeiro administrador
+ * (ADMIN_EMAIL / ADMIN_SENHA; padrão admin@smilefood.com / admin123).
+ *
  * Demonstração: define a senha da Rosana como 123456 (o script traz um hash de exemplo)
  * e publica o cardápio de HOJE, para o site já abrir com algo para pedir.
  */
@@ -40,6 +43,22 @@ async function garantirBanco() {
   }
 }
 
+async function aplicarAdmin(db) {
+  const sql = fs.readFileSync(path.resolve(__dirname, '../../database/admin.sql'), 'utf8');
+  await db.query(sql);
+  const { rows } = await db.query('SELECT COUNT(*)::int AS n FROM administrador');
+  if (rows[0].n === 0) {
+    const email = (process.env.ADMIN_EMAIL || 'admin@smilefood.com').toLowerCase();
+    const senha = process.env.ADMIN_SENHA || 'admin123';
+    await db.query(
+      'INSERT INTO administrador (nome, email, senha_hash) VALUES ($1, $2, $3)',
+      ['Administrador', email, await bcrypt.hash(senha, 12)]
+    );
+    console.log(`✔ Administrador criado: ${email}  |  senha: ${process.env.ADMIN_SENHA ? '(a do ADMIN_SENHA)' : senha}`);
+  }
+  console.log('✔ admin.sql aplicado (administradores, planos e limite do plano grátis)');
+}
+
 async function main() {
   await garantirBanco();
   const db = new pg.Client({ connectionString: url, ssl, options: '-c TimeZone=America/Sao_Paulo' });
@@ -51,6 +70,7 @@ async function main() {
     const { rows } = await db.query(`SELECT to_regclass('public.proprietario') AS t`);
     if (rows[0].t) {
       console.log('✔ Banco já criado, mantendo os dados.');
+      await aplicarAdmin(db);
       await db.end();
       return;
     }
@@ -59,6 +79,7 @@ async function main() {
   const sql = fs.readFileSync(path.resolve(__dirname, '../../database/smilefood.sql'), 'utf8');
   await db.query(sql);
   console.log('✔ Script smilefood.sql executado (13 tabelas, triggers, views e dados de exemplo)');
+  await aplicarAdmin(db);
 
   if (!puro) {
     const hash = await bcrypt.hash('123456', 12);
@@ -79,10 +100,10 @@ async function main() {
       [rows[0].id_cardapio_dia]
     );
     console.log('✔ Demonstração pronta');
-    console.log('   Login:    rosana@email.com  |  senha: 123456');
-    console.log(`   Cardápio: /c/${rows[0].token_link}   (ou /loja/1)`);
+    console.log('   Marmitaria: rosana@email.com  |  senha: 123456');
+    console.log(`   Cardápio:   /c/${rows[0].token_link}   (ou /loja/1)`);
     console.log('   Obs.: a Marmitaria da Rosana aceita pedidos das 09:00 às 13:30 (RN01).');
-    console.log('         Para testar fora desse horário, mude em Configurações.');
+    console.log('         Para testar fora desse horário, mude em Ajustes.');
   }
   await db.end();
 }

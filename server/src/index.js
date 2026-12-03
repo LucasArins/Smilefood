@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { mensagemErroBanco } from './db.js';
-import { exigeLogin } from './auth.js';
+import { exigeLogin, exigeAdmin } from './auth.js';
 import { iniciarTempoReal } from './tempoReal.js';
 import rotasAuth from './routes/auth.js';
 import rotasCardapio from './routes/cardapio.js';
@@ -16,6 +16,7 @@ import rotasPublico from './routes/publico.js';
 import rotasPedidos from './routes/pedidos.js';
 import rotasRelatorios from './routes/relatorios.js';
 import rotasEstabelecimento from './routes/estabelecimento.js';
+import rotasAdmin from './routes/admin.js';
 
 const app = express();
 app.use(cors());
@@ -30,6 +31,7 @@ app.use('/api/cardapio-dia', exigeLogin, rotasCardapioDia);
 app.use('/api/pedidos', exigeLogin, rotasPedidos);
 app.use('/api/relatorios', exigeLogin, rotasRelatorios);
 app.use('/api/estabelecimento', exigeLogin, rotasEstabelecimento);
+app.use('/api/admin', exigeAdmin, rotasAdmin);
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));
 
 // ---------- Front-end React (build) ----------

@@ -38,6 +38,17 @@ r.post('/login', async (req, res) => {
       .json({ erro: `Muitas tentativas. Tente de novo em ${minutos} minuto(s).` });
   }
 
+  // Administrador da plataforma entra pela mesma tela
+  const { rows: adm } = await query(
+    'SELECT id_admin, nome, email, senha_hash, ativo FROM administrador WHERE LOWER(email) = $1',
+    [login]
+  );
+  if (adm[0] && adm[0].ativo && (await bcrypt.compare(senha, adm[0].senha_hash).catch(() => false))) {
+    limparFalhasLogin(login);
+    const { senha_hash, ativo, ...admin } = adm[0];
+    return res.json({ tipo: 'admin', token: gerarToken({ tipo: 'admin', id_admin: admin.id_admin }), admin });
+  }
+
   const digitos = soDigitos(login);
   const { rows } = await query(
     `SELECT id_proprietario, senha_hash FROM proprietario
@@ -54,12 +65,13 @@ r.post('/login', async (req, res) => {
   limparFalhasLogin(login);
 
   const s = await sessao(rows[0].id_proprietario);
-  if (!s.id_estabelecimento) return res.status(403).json({ erro: 'Nenhuma marmitaria ativa nesta conta.' });
+  if (!s.id_estabelecimento)
+    return res.status(403).json({ erro: 'Esta marmitaria está bloqueada. Fale com o SmileFood.' });
   const token = gerarToken({
     id_proprietario: s.id_proprietario,
     id_estabelecimento: s.id_estabelecimento,
   });
-  res.json({ token, usuario: s });
+  res.json({ tipo: 'proprietario', token, usuario: s });
 });
 
 // "Criar conta grátis" (Tela 4)

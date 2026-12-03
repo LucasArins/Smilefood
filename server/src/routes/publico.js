@@ -20,7 +20,7 @@ async function cardapioPorToken(token) {
               AND LOCALTIME BETWEEN e.hora_abertura AND e.hora_limite_pedidos) AS aberto
        FROM cardapio_dia cd
        JOIN estabelecimento e ON e.id_estabelecimento = cd.id_estabelecimento
-      WHERE cd.token_link = $1 AND cd.publicado`,
+      WHERE cd.token_link = $1 AND cd.publicado AND e.ativo`,
     [token]
   );
   return rows[0] || null;
@@ -38,7 +38,7 @@ r.get('/loja/:id', async (req, res) => {
             (SELECT token_link FROM cardapio_dia cd
               WHERE cd.id_estabelecimento = e.id_estabelecimento
                 AND cd.data_cardapio = CURRENT_DATE AND cd.publicado) AS token_hoje
-       FROM estabelecimento e WHERE e.id_estabelecimento = $1`,
+       FROM estabelecimento e WHERE e.id_estabelecimento = $1 AND e.ativo`,
     [req.params.id]
   );
   if (!rows[0]) return res.status(404).json({ erro: 'Marmitaria não encontrada.' });

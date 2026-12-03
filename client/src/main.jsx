@@ -15,6 +15,12 @@ import CardapioDia from './pages/CardapioDia.jsx';
 import Itens from './pages/Itens.jsx';
 import Relatorios from './pages/Relatorios.jsx';
 import Configuracoes from './pages/Configuracoes.jsx';
+import PlataformaLayout from './components/PlataformaLayout.jsx';
+import AdminVisao from './pages/admin/Visao.jsx';
+import AdminMarmitarias from './pages/admin/Marmitarias.jsx';
+import AdminPedidos from './pages/admin/Pedidos.jsx';
+import AdminClientes from './pages/admin/Clientes.jsx';
+import AdminAdministradores from './pages/admin/Administradores.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -36,6 +42,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/cardapio" element={<Itens />} />
           <Route path="/relatorios" element={<Relatorios />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
+        </Route>
+
+        {/* Administrador da plataforma */}
+        <Route element={<PlataformaLayout />}>
+          <Route path="/admin" element={<AdminVisao />} />
+          <Route path="/admin/marmitarias" element={<AdminMarmitarias />} />
+          <Route path="/admin/pedidos" element={<AdminPedidos />} />
+          <Route path="/admin/clientes" element={<AdminClientes />} />
+          <Route path="/admin/administradores" element={<AdminAdministradores />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

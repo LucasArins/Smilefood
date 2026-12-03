@@ -14,7 +14,7 @@ Equipe: Lucas Arins, Kaue Gomes, Gabriel Fernandes, Nikolas Eduardo e Mateus.
 | Tempo real | WebSocket com Socket.IO |
 | Front-end | React 19 + Vite + React Router (mobile-first) |
 
-O banco é exatamente o do documento [`docs/SmileFood_Projeto_Banco_de_Dados.pdf`](docs/SmileFood_Projeto_Banco_de_Dados.pdf): 13 tabelas, as regras de negócio RN01 a RN05 em triggers e as views do painel e do relatório. A API não duplica as regras: ela deixa o banco barrar e transforma a mensagem do trigger em um aviso amigável na tela.
+O banco segue o documento [`docs/SmileFood_Projeto_Banco_de_Dados.pdf`](docs/SmileFood_Projeto_Banco_de_Dados.pdf): 13 tabelas, as regras de negócio RN01 a RN05 em triggers e as views do painel e do relatório. A administração da plataforma fica em [`database/admin.sql`](database/admin.sql), uma extensão que roda depois do script principal sem apagar dados: tabela `administrador`, plano da marmitaria (`GRATIS`/`MENSAL`) e a regra RN15 (plano grátis com até 150 pedidos por mês). A API não duplica as regras: ela deixa o banco barrar e transforma a mensagem do trigger em um aviso amigável na tela.
 
 ## Como rodar
 
@@ -39,7 +39,10 @@ Abra **http://localhost:5173**.
 | Acesso | Onde |
 | --- | --- |
 | Painel da marmitaria | `/entrar` com **rosana@email.com** e senha **123456** |
+| Administrador da plataforma | `/entrar` com **admin@smilefood.com** e senha **admin123** |
 | Cardápio do cliente | `/loja/1` (link fixo que abre sempre o cardápio do dia) |
+
+> **Troque a senha do administrador** logo no primeiro acesso (Admins → Nova senha), principalmente no site publicado. Para criar o primeiro admin com outra senha, defina `ADMIN_EMAIL` e `ADMIN_SENHA` antes do `npm run db:setup`.
 
 > **Horário de funcionamento (RN01).** Nos dados de exemplo a Marmitaria da Rosana aceita pedidos das 09:00 às 13:30. Fora desse horário o cardápio aparece como "Fechado" e o banco recusa o pedido. Para testar a qualquer hora, mude o horário em **Ajustes**.
 
@@ -61,6 +64,13 @@ O arquivo [`render.yaml`](render.yaml) faz o deploy gratuito no [Render](https:/
 - **Finalizar pedido**: entrega ou retirada, bairro com taxa, pagamento (Pix, dinheiro com troco, cartão na entrega), aviso do pedido mínimo, aceite da LGPD. Pelo telefone, o sistema reconhece quem já pediu e preenche nome e endereço.
 - **Acompanhar pedido**: linha do tempo com os horários de cada status, atualizada em tempo real; cancelar enquanto estiver "Recebido"; botão para falar no WhatsApp.
 
+**Administrador da plataforma (login de admin)**
+- **Visão geral**: vendas de hoje e do mês em todas as marmitarias, marmitarias ativas por plano, receita de assinaturas e ranking.
+- **Marmitarias**: criar, editar tudo (dados, horário, pedido mínimo, dono e e-mail de acesso), trocar o plano, bloquear e desbloquear, definir nova senha do dono, excluir e **entrar no painel de qualquer marmitaria** para fazer o que o dono faz.
+- **Pedidos**: todos os pedidos de todas as marmitarias, com filtro por dia, marmitaria, status e cliente; avançar e cancelar.
+- **Clientes**: quem já pediu e o aceite da LGPD; apagar os dados pessoais de um cliente quando ele pedir.
+- **Admins**: criar, desativar e excluir administradores e trocar senhas.
+
 **Marmitaria (login)**
 - **Pedidos**: quadro Recebidos / Em preparo / Saiu ou pronto, alerta sonoro a cada pedido novo, pedido parado há mais de 10 min fica vermelho, imprimir comanda, cancelar com motivo, registrar pedido de telefone ou balcão.
 - **Cardápio do dia**: liga e desliga os pratos de hoje, marca esgotado, mostra quanto o prato costuma vender naquele dia da semana, publica e copia o link ou manda direto no WhatsApp.
@@ -77,6 +87,7 @@ O arquivo [`render.yaml`](render.yaml) faz o deploy gratuito no [Render](https:/
 | RN03 Entrega com valor mínimo | Trigger `trg_pedido_validar_insert` + aviso no carrinho |
 | RN04 Item esgotado não pode ser pedido | Trigger `trg_item_pedido_validar` + botão desabilitado |
 | RN05 Cancelar só em "Recebido" | Trigger `trg_pedido_validar_status` |
+| RN15 Plano grátis: até 150 pedidos por mês | Trigger `trg_pedido_limite_plano` (admin.sql) |
 | RN06 Cancelados fora do relatório | Views `vw_vendas_diarias`, `vw_itens_mais_vendidos`, `vw_vendas_por_pagamento` |
 | Status só avança na ordem | API (`PATCH /api/pedidos/:id/status`) |
 | Senha com hash | bcrypt (`bcryptjs`, custo 12) |
@@ -116,5 +127,10 @@ smilefood/
 | CRUD | `/api/cardapio/itens` · `/api/cardapio/categorias` | Itens e categorias |
 | GET | `/api/relatorios/vendas?inicio=&fim=` | Relatório |
 | GET/PUT | `/api/estabelecimento` · CRUD `/api/estabelecimento/bairros` | Ajustes |
+| GET | `/api/admin/resumo` | Visão geral da plataforma (admin) |
+| CRUD | `/api/admin/marmitarias` · `POST …/:id/entrar` · `POST …/:id/senha` | Marmitarias (admin) |
+| GET/PATCH | `/api/admin/pedidos` · `/api/admin/pedidos/:id/status` | Pedidos de todas as marmitarias (admin) |
+| GET/DELETE | `/api/admin/clientes` | Clientes e exclusão LGPD (admin) |
+| CRUD | `/api/admin/administradores` | Administradores (admin) |
 
 O link de acompanhamento leva o número do pedido e uma assinatura (HMAC), para ninguém ver o pedido de outra pessoa trocando o número na URL.
